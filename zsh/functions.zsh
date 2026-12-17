@@ -129,7 +129,7 @@ dotfiles_health_check() {
     python3 "$DOTFILES/run/health.py" --startup
 }
 
-# Wrap pip command to auto-sync requirements.txt
+# Keep the managed Python inventory current without capturing project environments.
 pip() {
     if (( ! $+commands[pip] )); then
         echo "pip is not installed"
@@ -138,6 +138,8 @@ pip() {
 
     # Store the path to requirements.txt
     local requirements_file="$DOTFILES/python/requirements.txt"
+    local pip_executable="${commands[pip]}"
+    local snapshot
     
     # Execute the original pip command
     command pip "$@"
@@ -150,13 +152,18 @@ pip() {
         # Check if the command was install or uninstall
         case "$1" in
             install|uninstall)
+                # An activated virtual environment has its own pip and inventory.
+                [[ "$pip_executable" == "${DOTFILES_PYTHON_PREFIX:-}/libexec/bin/pip" ]] || return "$exit_status"
                 echo "📦 Updating requirements.txt..."
-                # Get all installed packages with versions
-                command pip freeze > "$requirements_file"
-                # Remove pip, setuptools, and wheel as they are base packages
-                sed -i '' '/^pip==/d' "$requirements_file"
-                sed -i '' '/^setuptools==/d' "$requirements_file"
-                sed -i '' '/^wheel==/d' "$requirements_file"
+                # Capture successfully before replacing the previous inventory.
+                snapshot="$(command pip freeze)" || return $?
+                {
+                    printf '# Inventory of the managed Homebrew Python 3.14 environment.\n'
+                    printf '# This is an installed-package snapshot, not an installation manifest.\n'
+                    printf '# Generated with pip freeze for %s on %s.\n' \
+                        "$("$DOTFILES_PYTHON_PREFIX/bin/python3.14" --version)" "$(date +%F)"
+                    printf '%s\n' "$snapshot"
+                } > "$requirements_file"
                 echo "✅ requirements.txt updated!"
                 ;;
         esac
@@ -220,17 +227,3 @@ export PIP_DOWNLOAD_CACHE="$HOME/.pip/cache"
 # Python development settings
 export PYTHONDONTWRITEBYTECODE=1  # Prevent Python from writing .pyc files
 export PYTHONUNBUFFERED=1         # Force Python output to be unbuffered
-
-# Start Reachy Mini's MuJoCo simulator without probing macOS media devices.
-reachy-mini-simulator() {
-    if ! command -v mjpython >/dev/null 2>&1; then
-        echo "mjpython is unavailable; install reachy-mini[mujoco] first." >&2
-        return 127
-    fi
-
-    command mjpython -m reachy_mini.daemon.app.main \
-        --sim \
-        --scene minimal \
-        --no-media \
-        "$@"
-}

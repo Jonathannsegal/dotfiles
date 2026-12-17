@@ -53,6 +53,11 @@ export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
 export PIPX_HOME="$HOME/.local/share/pipx"
 export PIPX_BIN_DIR="$HOME/.local/bin"
 
+# Homebrew rustup is keg-only; its proxies select the project's Rust toolchain.
+if [ -d "/opt/homebrew/opt/rustup/bin" ]; then
+    export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+fi
+
 # Remove any pyenv initialization (we manage a single Homebrew Python now)
 # Also ensure pyenv paths are stripped from PATH
 PATH=$(echo "$PATH" | awk -v RS=: -v ORS=: '$0!~/\.pyenv\/bin/ && $0!~/\.pyenv\/shims/' | sed 's/:$//')

@@ -126,8 +126,16 @@ Shortcuts for keeping the current machine shape easy to preserve and recover.
 - `check --details`: run fresh checks and include full audit output (`health --details`).
 - `update`: update Homebrew/casks, App Store, npm, pipx and VS Code extensions,
   clean unused Homebrew dependencies, list macOS updates, and refresh health.
-  Failed steps are reported; the curated Brewfile is preserved. Vendor-managed
-  Adobe products, Cisco, and Unity editors need their own update checks.
+  Failed steps are reported; the curated Brewfile is preserved. Self-updating
+  casks are left to their vendor updaters, along with Adobe products, Cisco, and
+  Unity editors. Bulk updates avoid `--greedy` because a stale Homebrew receipt
+  can otherwise downgrade a newer self-updated app. Compare the app's actual
+  version with the cask version before a targeted greedy upgrade.
+  Add `--no-cleanup` to defer discretionary Homebrew cleanup and dependency removal
+  for separate review. Normal upgrades still replace application/package files and
+  may remove their own temporary staging files.
+  The update also reinstalls the latest global npm after Homebrew's Node update,
+  restoring npm/npx links if Node replaced them with its older bundled copy.
 - `snapshot`: write a local state report under `~/CleanupStaging/state-snapshots`.
 - `restore`: snapshot first, then run `setup.sh --yes --hard` and recheck.
 

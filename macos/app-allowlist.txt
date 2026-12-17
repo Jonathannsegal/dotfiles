@@ -2,12 +2,16 @@
 # Prefer Brewfile casks or MAS entries. Use this only for package/installer
 # casks whose visible apps are not exposed in `brew info --cask --json=v2`.
 
-# Child apps installed by Homebrew-managed parent casks.
-Adobe Illustrator */Adobe Illustrator.app
+# Adobe apps are installed through Creative Cloud. Keep only the 2027 releases;
+# uninstall older releases through Creative Cloud after reviewing their removal.
+Adobe Audition 2027/Adobe Audition 2027.app
+Adobe Illustrator 2027/Adobe Illustrator.app
 Adobe Lightroom Classic/Adobe Lightroom Classic.app
-Adobe Media Encoder */Adobe Media Encoder *.app
-Adobe Photoshop */Adobe Photoshop *.app
-Adobe Premiere Pro */Adobe Premiere Pro *.app
+Adobe Media Encoder 2027/Adobe Media Encoder 2027.app
+Adobe Photoshop 2027/Adobe Photoshop 2027.app
+Adobe Premiere Pro 2027/Adobe Premiere Pro 2027.app
+
+# Child apps installed by Homebrew-managed parent casks.
 Box.app
 Google Docs.app
 Google Drive.app

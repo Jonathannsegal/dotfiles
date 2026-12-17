@@ -3,6 +3,8 @@ tap "jsegal/local"
 brew "bat"
 # Backend processor for BibLaTeX
 brew "biber"
+# Build system generator for native projects
+brew "cmake"
 # .NET Core
 brew "dotnet"
 # Select default apps for documents and URL schemes on macOS
@@ -35,8 +37,12 @@ brew "htop"
 brew "jq"
 # Mac App Store command-line interface
 brew "mas"
+# Command-line media player
+brew "mpv"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
+# Optimized linear algebra library
+brew "openblas"
 # Development kit for the Java programming language
 brew "openjdk"
 # Swiss-army knife of markup format conversion
@@ -45,6 +51,8 @@ brew "pandoc"
 brew "python@3.14"
 # Execute binaries from Python packages in isolated environments
 brew "pipx"
+# Compiler and linker metadata for native libraries
+brew "pkgconf"
 # Fast, disk space efficient package manager
 brew "pnpm"
 # PDF rendering library (based on the xpdf-3.0 code base)
@@ -53,8 +61,6 @@ brew "poppler"
 brew "prettier"
 # Data validation using Python type hints
 brew "pydantic"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Rust toolchain installer
@@ -67,6 +73,8 @@ brew "tectonic"
 brew "tlrc"
 # Terminal multiplexer
 brew "tmux"
+# Python package and project manager
+brew "uv"
 # Bring your favorite shell wherever you go through the ssh
 brew "xxh"
 # Shell extension to navigate your filesystem faster
@@ -106,8 +114,6 @@ cask "microsoft-powerpoint"
 cask "microsoft-teams"
 # Customise and maintain app icons
 cask "pictogram"
-# Desktop controller and application manager for Reachy Mini
-cask "jsegal/local/reachy-mini-control", trusted: true
 # Team communication and collaboration software
 cask "slack"
 # Mesh VPN based on WireGuard

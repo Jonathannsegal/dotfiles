@@ -9,4 +9,4 @@
 /Applications/Lens Studio.app
 /Applications/Xcode.app
 /Applications/Adobe Lightroom Classic/Adobe Lightroom Classic.app
-/Applications/Adobe Illustrator 2026/Adobe Illustrator.app
+/Applications/Adobe Illustrator 2027/Adobe Illustrator.app

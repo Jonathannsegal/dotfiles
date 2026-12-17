@@ -66,6 +66,7 @@ See `run/README.md` for the full script map. The common commands are:
 ./run/cleanup.sh projects
 ./run/maintain.sh check
 ./run/maintain.sh update
+./run/maintain.sh update --no-cleanup # defer discretionary Homebrew cleanup
 ./run/maintain.sh snapshot
 ./run/maintain.sh restore
 ./run/actions.sh messages --dry-run
@@ -83,13 +84,31 @@ Dock items are managed in `macos/dock-items.txt`. Startup/background items are a
 
 `./run/setup.sh standards apps` is the quickest way to see what is installed locally but no longer part of the repo-managed setup.
 
-`./run/maintain.sh update` refreshes Homebrew, upgrades managed apps (including
-auto-updating casks), App Store apps, npm tools, pipx apps, and VS Code extensions,
+`./run/maintain.sh update` refreshes Homebrew, upgrades formulae and casks that
+do not update themselves, App Store apps, npm tools, pipx apps, and VS Code extensions,
 removes unused Homebrew dependencies, and refreshes health. It preserves the
 curated Brewfile, reports failed steps, and lists macOS updates without restarting.
-Adobe products, Cisco, and Unity editor versions still use their vendor updaters.
+Self-updating apps, Adobe products, Cisco, and Unity editor versions use their
+vendor updaters. Bulk updates avoid `--greedy`: a stale Homebrew receipt can make
+a newer self-updated app look outdated and replace it with an older cask version.
+Before any targeted `brew upgrade --cask --greedy <app>`, compare the installed
+app's actual version with the cask version.
+For Box Drive, use its in-app updater or quit Box and run the signed newer Box
+installer in place. Avoid Homebrew's cask upgrade/reinstall path: its uninstaller
+removes the File Provider domain before checking whether Box is still running,
+which can interrupt access to the Box mount. Keep its local data and preferences.
+Use `update --no-cleanup` when cleanup needs a separate review; this also disables
+Homebrew's automatic upgrade-time cleanup and dependency removal.
+Normal upgrades still replace application/package files and may remove their own
+temporary staging files.
 Lens Studio stays pinned for Spectacles compatibility. The `jsegal/local` tap is
 copied from `brew/Casks` by setup/update; its lack of a Git remote is intentional.
+
+The managed Adobe releases are Audition, Illustrator, Media Encoder, Photoshop,
+and Premiere Pro 2027, plus Lightroom Classic. Their exact app paths are listed
+in `macos/app-allowlist.txt`; the Dock and optional Illustrator icon target use
+the 2027 app. Review older releases before uninstalling them through Creative
+Cloud so Adobe can remove their installation records and preserve preferences.
 
 `./run/setup.sh standards purge-unwanted` removes installed Homebrew casks and formula leaves that are not listed in `brew/Brewfile`, then runs `brew autoremove` and `brew cleanup`. Run it from Terminal when protected `/Applications` or `/Library` leftovers require the administrator prompt.
 
@@ -127,6 +146,21 @@ Run `./run/setup.sh standards audit` when you want the full cleanliness check.
 - `~/Zotero`: Zotero library data.
 
 Interactive `git clone <url>` commands are wrapped by the shell config so new repositories land in `~/Developer` by default.
+
+## Python
+
+The package installer, shell, and VS Code use Homebrew `python@3.14` explicitly,
+including its current patch updates. This keeps the configured scientific and
+development packages available when another Homebrew dependency installs a newer
+generic `python3`.
+Project virtual environments retain their own interpreter choices.
+Shell configuration also includes Homebrew's Jupyter data and configuration
+directories so notebook templates, kernels, and server extensions are discoverable.
+
+`python/requirements.txt` records the installed Python 3.14 environment; setup
+uses the curated package list in `python/install.sh`, not this inventory.
+Interactive `pip install` and `pip uninstall` refresh the inventory when they
+target the managed environment. Project virtual environments are excluded.
 
 ## Zotero
 

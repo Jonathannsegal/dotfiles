@@ -80,7 +80,7 @@
   "window.commandCenter": false,
   "github.copilot.editor.enableAutoCompletions": true,
   "chat.editing.alwaysSaveWithGeneratedChanges": true,
-  "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
+  "python.defaultInterpreterPath": "/opt/homebrew/opt/python@3.14/bin/python3.14",
   "workbench.startupEditor": "none",
   "python.createEnvironment.trigger": "off",
   "[typescript]": {

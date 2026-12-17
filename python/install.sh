@@ -30,23 +30,15 @@ fi
 print_status "Ensuring Homebrew Python is installed"
 if brew list --formula python@3.14 >/dev/null 2>&1; then
     print_success "python@3.14 is already installed"
-elif brew install python@3.14 >/dev/null 2>&1; then
-    :
-elif brew list --formula python >/dev/null 2>&1; then
-    print_success "python is already installed"
 else
-    brew install python >/dev/null
+    brew install python@3.14
 fi
 
-BREW_PREFIX="$(brew --prefix)"
-PYTHON_BIN="$BREW_PREFIX/bin/python3"
-
-if [[ ! -x "$PYTHON_BIN" ]]; then
-    PYTHON_BIN="$(command -v python3 || true)"
-fi
+PYTHON_PREFIX="$(brew --prefix python@3.14)"
+PYTHON_BIN="$PYTHON_PREFIX/bin/python3.14"
 
 if [[ -z "$PYTHON_BIN" || ! -x "$PYTHON_BIN" ]]; then
-    print_error "Could not find Homebrew python3"
+    print_error "Could not find managed Homebrew python@3.14 at $PYTHON_BIN"
     exit 1
 fi
 
@@ -54,17 +46,31 @@ mkdir -p "$DOTFILES/python/zsh"
 python_zsh="$DOTFILES/python/zsh/python.zsh"
 python_zsh_tmp="$(mktemp)"
 cat > "$python_zsh_tmp" <<'EOF'
-# Python environment configuration
+# Keep tools and libraries on the Python version managed by brew/Brewfile.
+# Homebrew dependencies may install a newer generic python3 without those packages.
 if command -v brew >/dev/null 2>&1; then
-    BREW_PREFIX="$(brew --prefix)"
-    export PATH="$BREW_PREFIX/bin:$PATH"
+    DOTFILES_BREW_PREFIX="$(brew --prefix)"
+    DOTFILES_PYTHON_PREFIX="$DOTFILES_BREW_PREFIX/opt/python@3.14"
 
-    if [ -x "$BREW_PREFIX/bin/python3" ]; then
-        alias python="$BREW_PREFIX/bin/python3"
+    if [ -x "$DOTFILES_PYTHON_PREFIX/bin/python3.14" ]; then
+        export PATH="$DOTFILES_PYTHON_PREFIX/libexec/bin:$PATH"
+        if [ -n "${VIRTUAL_ENV:-}" ] && [ -d "$VIRTUAL_ENV/bin" ]; then
+            export PATH="$VIRTUAL_ENV/bin:$PATH"
+        fi
     fi
 
-    if [ -x "$BREW_PREFIX/bin/pip3" ]; then
-        alias pip="$BREW_PREFIX/bin/pip3"
+    # Homebrew installs Jupyter resources outside Python's framework prefix.
+    if [ -d "$DOTFILES_BREW_PREFIX/share/jupyter" ]; then
+        case ":${JUPYTER_PATH:-}:" in
+            *":$DOTFILES_BREW_PREFIX/share/jupyter:"*) ;;
+            *) export JUPYTER_PATH="${JUPYTER_PATH:+$JUPYTER_PATH:}$DOTFILES_BREW_PREFIX/share/jupyter" ;;
+        esac
+    fi
+    if [ -d "$DOTFILES_BREW_PREFIX/etc/jupyter" ]; then
+        case ":${JUPYTER_CONFIG_PATH:-}:" in
+            *":$DOTFILES_BREW_PREFIX/etc/jupyter:"*) ;;
+            *) export JUPYTER_CONFIG_PATH="${JUPYTER_CONFIG_PATH:+$JUPYTER_CONFIG_PATH:}$DOTFILES_BREW_PREFIX/etc/jupyter" ;;
+        esac
     fi
 fi
 EOF

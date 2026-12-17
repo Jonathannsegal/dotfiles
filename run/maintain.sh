@@ -20,6 +20,7 @@ Commands:
 Examples:
   $(basename "$0") check
   $(basename "$0") update
+  $(basename "$0") update --no-cleanup
   $(basename "$0") snapshot
   $(basename "$0") restore
 EOF
@@ -51,25 +52,54 @@ check() {
 update() {
     local failures=0
     local profile
+    local cleanup=true
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --no-cleanup) cleanup=false ;;
+            *) echo "Unknown update option: $1" >&2; return 1 ;;
+        esac
+        shift
+    done
+    # Keep update-time cleanup disabled too, not just the explicit final steps.
+    local HOMEBREW_NO_INSTALL_CLEANUP="${HOMEBREW_NO_INSTALL_CLEANUP:-}"
+    local HOMEBREW_NO_AUTOREMOVE="${HOMEBREW_NO_AUTOREMOVE:-}"
+    if [[ "$cleanup" == false ]]; then
+        HOMEBREW_NO_INSTALL_CLEANUP=1
+        HOMEBREW_NO_AUTOREMOVE=1
+    fi
+    export HOMEBREW_NO_INSTALL_CLEANUP HOMEBREW_NO_AUTOREMOVE
     # Use executables directly, without shell wrappers that overwrite Brewfile.
     bash "$DOTFILES/brew/setup-local-tap.sh" || return $?
     brew update || return $?
-    run_report_command "Homebrew updates" brew upgrade --greedy --yes --no-quit || failures=$((failures + 1))
+    # Let auto-updating casks use their vendor updaters. A stale Homebrew receipt
+    # can otherwise replace a newer self-updated app with an older cask version.
+    run_report_command "Homebrew updates" brew upgrade --yes --no-quit || failures=$((failures + 1))
     run_report_command "App Store updates" mas update || failures=$((failures + 1))
-    # npm 12 blocks lifecycle scripts by default. Allow only the installers
-    # required by these managed tools and their native dependencies.
-    run_report_command "Global npm tools" npm update --global \
-        --allow-scripts=@anthropic-ai/claude-code,agent-browser,esbuild,fsevents,core-js || failures=$((failures + 1))
+    # Homebrew's Node upgrade can replace the npm/npx links with its bundled npm.
+    # Reinstall the current global npm first to restore those links as well.
+    if run_report_command "npm installer" npm install --global npm@latest; then
+        # npm 12 blocks lifecycle scripts by default. Allow only the installers
+        # required by these managed tools and their native dependencies.
+        run_report_command "Global npm tools" npm update --global \
+            --allow-scripts=@anthropic-ai/claude-code,agent-browser,esbuild,fsevents,core-js || failures=$((failures + 1))
+    else
+        failures=$((failures + 1))
+        echo "Skipping npm tool updates until the npm installer is repaired."
+    fi
     run_report_command "Python apps" pipx upgrade-all || failures=$((failures + 1))
     run_report_command "VS Code extensions" code --update-extensions || failures=$((failures + 1))
     while IFS= read -r profile; do
         run_report_command "VS Code profile: $profile" code --profile "$profile" --update-extensions || failures=$((failures + 1))
     done < <(jq -r '.profiles | keys[]' "$DOTFILES/vscode/profiles.json")
-    run_report_command "Unused Homebrew dependencies" brew autoremove || failures=$((failures + 1))
-    run_report_command "Homebrew cleanup" brew cleanup || failures=$((failures + 1))
+    if [[ "$cleanup" == true ]]; then
+        run_report_command "Unused Homebrew dependencies" brew autoremove || failures=$((failures + 1))
+        run_report_command "Homebrew cleanup" brew cleanup || failures=$((failures + 1))
+    else
+        echo "Cleanup skipped; review brew autoremove --dry-run and brew cleanup --dry-run separately."
+    fi
     run_report_command "Available macOS updates" softwareupdate --list || failures=$((failures + 1))
     check --refresh || failures=$((failures + 1))
-    echo "Restart updated apps when convenient. Adobe products, Cisco, and Unity editors use their vendor updaters."
+    echo "Restart updated apps when convenient. Check self-updating apps, Adobe products, Cisco, and Unity editors through their vendor updaters."
     if [[ "$failures" -gt 0 ]]; then
         echo "$failures update step(s) need attention; see the errors above." >&2
         return 1

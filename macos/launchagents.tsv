@@ -32,6 +32,7 @@ disable	com.logi.optionsplus.updater	Logitech updater
 keep	com.microsoft.update.agent	Microsoft update agent
 keep	com.microsoft.autoupdate.helper	Microsoft AutoUpdate helper
 keep	com.microsoft.office.licensingV2.helper	Microsoft Office licensing
+keep	com.microsoft.office.licensingV3.helper	Microsoft Office licensing
 disable	net.maxon.deployservice	Maxon deploy service
 disable	com.valvesoftware.steamclean	Steam cleanup
 keep	us.zoom.updater.login.check	Zoom updater login check

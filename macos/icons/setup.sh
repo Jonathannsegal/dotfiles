@@ -614,14 +614,7 @@ if [[ "$INCLUDE_ADOBE" == true ]]; then
     # Adobe apps are opt-in because adding Finder icon metadata modifies their
     # signed bundles. Do not register these with the automatic reapply helper:
     # Creative Cloud updates must be allowed to replace the bundle cleanly.
-    shopt -s nullglob
-    ILLUSTRATOR_CANDIDATES=(/Applications/Adobe\ Illustrator*/Adobe\ Illustrator*.app)
-    shopt -u nullglob
-    if [[ ${#ILLUSTRATOR_CANDIDATES[@]} -gt 0 ]]; then
-        apply_icon "${ILLUSTRATOR_CANDIDATES[0]}" "$ICONS_DIR/illustrator.png"
-    else
-        echo "Skipping Adobe Illustrator (app not found)"
-    fi
+    apply_icon "/Applications/Adobe Illustrator 2027/Adobe Illustrator.app" "$ICONS_DIR/illustrator.png"
     apply_first_found "$ICONS_DIR/lightroom.png" "/Applications/Adobe Lightroom Classic/Adobe Lightroom Classic.app" "/Applications/Adobe Lightroom Classic.app"
 fi
 
