@@ -16,6 +16,8 @@ keep	com.google.GoogleUpdater.wake.system	Google updater system
 keep	com.google.keystone.agent	Google updater legacy agent
 keep	com.google.keystone.xpcservice	Google updater legacy XPC
 keep	com.google.keystone.daemon	Google updater legacy daemon
+keep	at.obdev.littlesnitch.agent	Little Snitch agent
+keep	at.obdev.littlesnitch.daemon	Little Snitch daemon
 keep	com.NeilSardesai.Pictogram-Helper	Pictogram custom icon reapply
 keep	com.jsegal.dotfiles-installer-guard	Dotfiles unmanaged installer guard
 keep	com.user.terminal-theme	Dotfiles Terminal theme switcher
@@ -38,3 +40,5 @@ disable	com.valvesoftware.steamclean	Steam cleanup
 keep	us.zoom.updater.login.check	Zoom updater login check
 keep	us.zoom.updater	Zoom updater
 keep	us.zoom.ZoomDaemon	Zoom daemon
+keep	com.jsegal.mac-organizer	Johnny.Decimal review staging
+keep	com.jsegal.mac-dashboard	Loopback Mac dashboard

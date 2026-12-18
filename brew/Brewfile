@@ -104,6 +104,8 @@ cask "google-drive"
 cask "iterm2"
 # AR development platform pinned for Spectacles (2024)
 cask "jsegal/local/lens-studio@5.15", trusted: true
+# Monitor and control network connections
+cask "little-snitch"
 # Connect to your Android devices
 cask "macdroid"
 # Provides updates to various Microsoft products

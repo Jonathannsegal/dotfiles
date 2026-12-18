@@ -52,6 +52,15 @@ Use `./run/setup.sh --hard` when a new-machine setup was interrupted or a manage
 
 Setup also applies the enforceable standards: top-level Git repos move into `~/Developer` except `~/dotfiles`, LaunchAgents marked `disable` are disabled, and Homebrew items not listed in `brew/Brewfile` are purged. The final standards audit is reported but does not fail setup when manual review items remain.
 
+## Mac tools
+
+`mac dashboard` opens the private dashboard. Use `mac organize` to review files,
+`mac doctor` for a fresh diagnostic report, or `mac --help` for all commands.
+Setup links `run/mac` into `~/.local/bin`. On a fresh Mac, enable background
+staging with `mac services start organizer` and live events with
+`mac calendar --authorize`. See the [Mac tools guide](run/README.md#mac-tools)
+for the review workflow, permissions and controls.
+
 ## Maintenance
 
 See `run/README.md` for the full script map. The common commands are:

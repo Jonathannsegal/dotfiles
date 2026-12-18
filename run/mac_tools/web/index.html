@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Mac · Overview</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><img src="/mark.svg" width="34" height="34" alt="">My Mac</div>
+    <nav aria-label="Choose view">
+      <button data-view="overview" aria-pressed="true" data-icon="overview">Overview</button>
+      <button data-view="work" aria-pressed="false" data-icon="work">Workspace</button>
+      <button data-view="system" aria-pressed="false" data-icon="system">System</button>
+    </nav>
+    <section class="commands">
+      <h2>Copy command</h2>
+      <div id="commands"></div>
+    </section>
+    <footer><span class="light"></span> Local only <small>127.0.0.1</small></footer>
+  </aside>
+  <main>
+    <header>
+      <div><div id="date"></div><h1>Overview</h1></div>
+      <div class="actions">
+        <span id="sync" role="status"></span>
+        <button id="refresh" data-icon="refresh">Refresh</button>
+        <button id="theme" aria-label="Toggle light or dark mode"></button>
+      </div>
+    </header>
+    <p id="message" role="alert" hidden></p>
+    <section id="health" aria-label="System resources"></section>
+    <div id="cards"></div>
+    <noscript>Enable JavaScript for the local dashboard.</noscript>
+  </main>
+  <div id="toast" role="status"></div>
+</body>
+</html>
